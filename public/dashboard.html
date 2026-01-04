@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Dashboard - Library</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <div class="container mt-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Library Dashboard</h2>
+        <a href="/logout" class="btn btn-danger">Logout</a>
+      </div>
+
+      <div id="adminPanel" class="mb-4" style="display: none">
+        <h4>Add Book</h4>
+        <form action="/add-book" method="post" class="row g-3">
+          <div class="col-md-5">
+            <input
+              type="text"
+              name="title"
+              class="form-control"
+              placeholder="Title"
+              required
+            />
+          </div>
+          <div class="col-md-5">
+            <input
+              type="text"
+              name="author"
+              class="form-control"
+              placeholder="Author"
+              required
+            />
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Add</button>
+          </div>
+        </form>
+      </div>
+
+      <h4>Books List</h4>
+      <ul class="list-group" id="booksList"></ul>
+    </div>
+
+    <script>
+      // Fetch books and display
+      fetch("/books")
+        .then((res) => res.json())
+        .then((data) => {
+          const list = document.getElementById("booksList");
+          list.innerHTML = "";
+          data.forEach((book) => {
+            const li = document.createElement("li");
+            li.className =
+              "list-group-item d-flex justify-content-between align-items-center";
+            li.innerHTML = `<span>${book.title} by ${book.author}</span>`;
+
+            // Admin edit/delete buttons
+            fetch("/books")
+              .then((r) => r.json())
+              .then((users) => {
+                fetch("/books")
+                  .then((r) => r.json())
+                  .then(() => {
+                    const isAdmin = true; // This would be dynamic in real app
+                    if (isAdmin) {
+                      const buttons = document.createElement("span");
+                      buttons.innerHTML = `
+                  <form action="/delete-book" method="post" style="display:inline;">
+                    <input type="hidden" name="id" value="${book.id}">
+                    <button type="submit" class="btn btn-sm btn-danger ms-2">Delete</button>
+                  </form>
+                  <button class="btn btn-sm btn-warning ms-2" onclick="editBook(${book.id}, '${book.title}', '${book.author}')">Edit</button>
+                `;
+                      li.appendChild(buttons);
+                    }
+                  });
+              });
+
+            list.appendChild(li);
+          });
+        });
+
+      function editBook(id, title, author) {
+        const newTitle = prompt("New Title", title);
+        const newAuthor = prompt("New Author", author);
+        if (newTitle && newAuthor) {
+          const form = document.createElement("form");
+          form.method = "post";
+          form.action = "/edit-book";
+          form.innerHTML = `<input type="hidden" name="id" value="${id}">
+                          <input type="hidden" name="title" value="${newTitle}">
+                          <input type="hidden" name="author" value="${newAuthor}">`;
+          document.body.appendChild(form);
+          form.submit();
+        }
+      }
+
+      // Show admin panel
+      const isAdmin = true; // Replace with dynamic session data in real app
+      if (isAdmin)
+        document.getElementById("adminPanel").style.display = "block";
+    </script>
+  </body>
+</html>

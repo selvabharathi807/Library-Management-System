@@ -1,0 +1,12 @@
+[
+  {
+    "username": "Selva",
+    "password": "$2b$08$IngAkifD/ElLhg0mz7uFnOSZLjv6JBOcnpD7gtTbjJL8rLjncapFq",
+    "isAdmin": false
+  },
+  {
+    "username": "admin",
+    "password": "$2b$08$cajGbrzSb0wNMeZsDLXQ3e6YLtnm3wlp1qY2onFI2EyivF1Y63fEa",
+    "isAdmin": true
+  }
+]
